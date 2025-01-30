@@ -18,13 +18,14 @@
 
 package io.github.schm1tz1;
 
-import java.util.Map;
 import org.apache.flink.api.common.eventtime.WatermarkStrategy;
 import org.apache.flink.api.common.serialization.SimpleStringSchema;
 import org.apache.flink.connector.kafka.source.KafkaSource;
 import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
 import org.apache.flink.streaming.api.datastream.DataStreamSource;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Skeleton for a Flink DataStream Job.
@@ -40,16 +41,19 @@ import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
  */
 public class DataStreamJob {
 
+  static final Logger logger = LoggerFactory.getLogger(DataStreamJob.class);
+
   public static void main(String[] args) throws Exception {
 
     final StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
 
-    var kafkaSourceProps = FlinkConfigTools.readPropertiesFiles("/Users/rschmitz/workspace/clients/ccloud-basic.properties");
+    var kafkaSourceProps = FlinkConfigTools.readPropertiesFiles("/mnt/conf/kafka.properties");
+    logger.debug(kafkaSourceProps.toString());
 
     KafkaSource<String> source =
         KafkaSource.<String>builder()
             .setProperties(kafkaSourceProps)
-            .setTopics("pageviews")
+            .setTopics("restricted_to_kdf7fe")
             .setGroupId("flink-group")
             .setStartingOffsets(OffsetsInitializer.earliest())
             .setValueOnlyDeserializer(new SimpleStringSchema())
